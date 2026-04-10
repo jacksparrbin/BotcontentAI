@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:../data/bot.db"
+}
+
+model Content {
+  id              Int      @id @default(autoincrement())
+  sourceId        String?  // ID of the source or 'manual'
+  sourceType      String?  // 'telegram', 'twitter', 'manual'
+  originalText    String
+  rewrittenText   String?  // Tieng Viet
+  rewrittenTextEn String?  // Tieng Anh
+  rewrittenTextJp String?  // Tieng Nhat
+  tweetVi         String?
+  tweetEn         String?
+  tweetJp         String?
+  hashtags        String?  // Luu cac hashtag ngan cach bang dau cach
+  factCheckNote   String?
+  status          String    @default("pending") // pending, processing, approved, rejected, published, failed
+  error           String?
+  
+  // Media Re-up
+  mediaUrl        String?   // Direct download link from RapidAPI
+  mediaPath       String?   // Local path on VPS where file is stored
+  mediaType       String?   // 'video' or 'image'
+  originalCaption String?   // Captions from IG
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  publishedAt     DateTime?
+}
+
+model Follower {
+  id             Int      @id @default(autoincrement())
+  username       String   @unique
+  followDate     DateTime @default(now())
+  isFollowBack   Boolean  @default(false)
+  status         String   @default("followed") // followed, unfollowed, mutual
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Source {
+  id        Int      @id @default(autoincrement())
+  type      String   // 'telegram' or 'twitter'
+  handle    String   @unique // @username or ID
+  name      String
+  createdAt DateTime @default(now())
+  isActive  Boolean  @default(true)
+}
